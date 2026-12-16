@@ -75,7 +75,7 @@ class GameGUI(ctk.CTk):
         self.selected_card = None
         self.card_widgets = {}
         self.current_player = 0
-        self.render_game()
+        self.render_menu_screen()
     
     def render_game(self):
         self.grid_rowconfigure(0, weight=3, uniform='area')
@@ -104,7 +104,7 @@ class GameGUI(ctk.CTk):
         for row in range(3):
             for col in range(4):
                 iteration = row * 4 + col
-                card = self.players[self.current_player].player_disp[iteration]
+                card = self.players[self.current_player][0].player_disp[iteration]
                 tile, label, set_select = create_tile(
                     self.hand_frame, card, iteration,
                     row, col, self.select_card
@@ -122,9 +122,7 @@ class GameGUI(ctk.CTk):
                 border_color='#30364A'
             )
         self.selected_card = (row, col)
-        self.card_widgets[(row, col)]['title'].configure(
-            border_color='#30366A'
-        )
+
 
     def render_deck(self):
         self.deck_frame.grid_columnconfigure(
@@ -161,11 +159,169 @@ class GameGUI(ctk.CTk):
 
     def update_card(self, row, column):
         iteration = row * 4 + column
-        card = self.players[self.current_player].player_disp[iteration]
+        card = self.players[self.current_player][0].player_disp[iteration]
         label = self.card_widgets[(row, column)]['label']
         if card is not None:
             label.configure(text=str(card))
         else:
             label.configure(text='ERR')
 
+    def render_win(self, winner, score):
+        self.deck_frame.destroy()
+        self.hand_frame.destroy()
+        self.action_frame.destroy()
+        self.card_widgets.clear()
+        self.selected_card = None
+        self.win_frame = ctk.CTkFrame(
+            self, fg_color='#080C1C'
+        )
+        self.win_frame.grid(
+            row=0, column=0, rowspan=3, sticky='nsew'
+        )
+        self.win_frame.grid_columnconfigure(0, weight=1)
+        for row in range(5):
+            self.win_frame.grid_rowconfigure(row, weight=1)
+        win_title = add_label(
+            self.win_frame, 0, 0, 'Game Complete', 40, 'center', sticky='s', pady=20, color='#FAcc15' 
+        )
+        winner_frame = ctk.CTkFrame(
+            self.win_frame,
+            fg_color='#0B1026',
+            border_color='#30364A', border_width=2, corner_radius=20,
+            width=500
+        )
+        winner_frame.grid(
+            row=1, column=0, rowspan=3, sticky='ns', padx=30, pady=20
+        )
+        ctk.CTkLabel(
+            winner_frame, text='Winner', font=('Consolas', 20),
+            text_color='#94A3BB'
+        ).pack(pady=(40, 10), padx=100)
+        ctk.CTkLabel(
+            winner_frame, text=str(winner), font=('Consolas', 48, 'bold'),
+            text_color='#FFF'
+        ).pack(pady=(0, 30))
+        ctk.CTkFrame(
+            winner_frame, height=2, fg_color='#30364A'
+        ).pack(fill='x', padx=40, pady=15)
+        ctk.CTkLabel(
+            winner_frame, text='Final Score', font=('Consolas', 20),
+            text_color='#94A3BB'
+        ).pack(pady=(30, 5))
+        ctk.CTkLabel(
+            winner_frame, text=str(score), font=('Consolas', 90, 'bold'),
+            text_color='#4ADE80'
+        ).pack()
+        ctk.CTkLabel(
+            winner_frame, text='Point', font=('Consolas', 18), text_color='#94A3BB'
+        ).pack(pady=(0, 40))
+        ctk.CTkButton(
+            self.win_frame, text='Exit Game', font=('Consolas', 20, 'bold'),
+            width=250, height=50, fg_color='#0B1026', border_color='#30364A', border_width=2,
+            hover_color='#1E293B', command=self.destroy
+        ).grid(row=4, column=0, sticky='n', pady=20)
 
+    def render_menu_screen(self):
+        self.num_players = None
+        self.player_type = []
+
+        self.grid_rowconfigure(0, weight=1, uniform='area')
+        self.grid_rowconfigure(1, weight=3, uniform='area')
+        self.grid_columnconfigure(0, weight=1)
+
+        self.header_frame = ctk.CTkFrame(self, fg_color='transparent')
+        self.content_frame = ctk.CTkFrame(self, fg_color='transparent')
+
+        self.header_frame.grid(row=0, column=0, sticky='nsew')
+        self.content_frame.grid(row=1, column=0, sticky='nsew')
+
+        self.header_frame.grid_rowconfigure(0, weight=1)
+        self.header_frame.grid_rowconfigure(1, weight=1)
+        self.header_frame.grid_columnconfigure(0, weight=1)
+
+        header = add_label(
+            self.header_frame, 0, 0, 'Menu',
+            40, 'center', sticky='s', weight='bold'
+        )
+
+        sub_header = add_label(
+            self.header_frame, 1, 0, 'Select Game Settings',
+            20, 'center', sticky='n'
+        )
+
+        self.content_frame.grid_rowconfigure(0, weight=1)
+        self.content_frame.grid_columnconfigure(0, weight=1)
+
+        self.content = ctk.CTkFrame(
+            self.content_frame,
+            fg_color='#080C1C',
+            border_color='#30364A',
+            border_width=2
+        )
+
+        self.content.grid(
+            row=0, column=0, sticky='nsew',
+            padx=50, pady=20
+        )
+
+        for row in range(5):
+            self.content.grid_rowconfigure(row, weight=1)
+
+        self.content.grid_columnconfigure(0, weight=1)
+
+        players_title = add_label(
+            self.content, 0, 0, 'Choose # Of Players',
+            24, 'center', weight='bold'
+        )
+
+        # Player selection frame
+        self.num_players_frame = ctk.CTkFrame(
+            self.content, fg_color='#0B1026'
+        )
+
+        self.num_players_frame.grid(
+            row=1, column=0, sticky='nsew', padx=30
+        )
+
+        self.num_players_frame.grid_rowconfigure(0, weight=1)
+
+        for col in range(4):
+            self.num_players_frame.grid_columnconfigure(
+                col, weight=1, uniform='tiles'
+            )
+
+            tile, label, set_select = create_tile(
+                self.num_players_frame,
+                col + 1,
+                col,
+                0,
+                col,
+                lambda r, c, n=col + 1: self.set_num_players(n)
+            )
+        type_label = add_label(
+            self.content, 2, 0, 'Select Computer Player',
+            42, 'center', weight='bold'
+        )
+        self.type_frame = ctk.CTkFrame(
+            self.content, fg_color='#0B1026'
+        )
+
+        self.type_frame.grid(
+            row=1, column=0, sticky='nsew', padx=30
+        )
+
+        self.type_frame.grid_rowconfigure(0, weight=1)
+        for col in range(self.num_players):
+            self.type_frame.grid_columnconfigure(
+                col, weight=1, uniform='tiles'
+            )
+            tile, label, set_select = create_tile(
+                    self.type_frame, col+1, col, 0, col, lambda r, c n=col: self.set_type(n) 
+                    )
+            
+
+    def set_num_players(self, n):
+        self.num_players = n
+
+
+        

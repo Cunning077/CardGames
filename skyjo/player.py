@@ -39,7 +39,12 @@ class Player:
         deck.add_to_discard(replaced_card)
         self.player_hand[row, col] = card
         i = (row * 4) + col
+        prev_disp = self.player_disp[i]
         self.player_disp[i] = card[1]
+        if prev_disp == '?':
+            return replaced_card
+        return None
+
 
     def print_playerHand(self):
         print(self.player_hand)
@@ -65,4 +70,5 @@ def set_hands(deck, players):
         for y in range(3):
             for player in players:
                 card = deck.draw_card()
-                player.player_hand[y, x] = card
+                p = player[0]
+                p.player_hand[y, x] = card

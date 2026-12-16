@@ -9,10 +9,10 @@ from aiBrain import CompBrain
 def main():
     deck = Deck()
     player1 = Player('Player1')
-    #player2 = Player('Player2')
+    player2 = Player('Player2')
     #player3 = Player('Player3')
     #player4 = Player('Player4')
-    players = [player1]
+    players = [[player1, 'comp'], [player2, 'player']]
     set_hands(deck, players)
     obs = Observer(players)
     computer = CompBrain(obs, player1.player_disp.copy())

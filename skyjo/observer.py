@@ -1,4 +1,4 @@
-"""
+
 deck_dict = {
     0: {'number': -2, 'in_deck': 5},
     1: {'number': 0, 'in_deck': 15},
@@ -16,25 +16,7 @@ deck_dict = {
     13: {'number': 11, 'in_deck': 10},
     14: {'number': 12, 'in_deck': 10}
 }
-"""
 
-deck_dict = {
-    0: {'number': -2, 'in_deck': 1},
-    1: {'number': 0, 'in_deck': 4},
-    2: {'number': -1, 'in_deck': 4},
-    3: {'number': 1, 'in_deck': 4},
-    4: {'number': 2, 'in_deck': 4},
-    5: {'number': 3, 'in_deck': 4},
-    6: {'number': 4, 'in_deck': 4},
-    7: {'number': 5, 'in_deck': 4},
-    8: {'number': 6, 'in_deck': 4},
-    9: {'number': 7, 'in_deck': 4},
-    10: {'number': 8, 'in_deck': 4},
-    11: {'number': 9, 'in_deck': 4},
-    12: {'number': 10, 'in_deck': 4},
-    13: {'number': 11, 'in_deck': 4},
-    14: {'number': 12, 'in_deck': 4}
-}
 
 number_to_key = {
     v['number']: k for k, v in deck_dict.items()
@@ -58,7 +40,12 @@ class Observer:
         else:
             print(f'[{caller}]-Removing: {card}, {self.leftover_deck.count(number_to_key[card])} in deck, {self.leftover_deck[number_to_key[card]] - 1} now in deck')
             self.leftover_deck.remove(number_to_key[card])
-  
+ 
+    def remove_a_card_tester(self, temp_deck, card):
+        if isinstance(card, list):
+            temp_deck.remove(card[0])
+        else:
+            temp_deck.remove(number_to_key[card])
 
     def print_deck(self):
         print(self.leftover_deck)
@@ -70,28 +57,27 @@ class Observer:
         ) / len(self.leftover_deck)
 
 
-    def card_chance(self, card):
+    def card_chance(self, card, temp_deck):
         if isinstance(card, list):
-            curr_in_deck = self.leftover_deck.count(card[0])
+            curr_in_deck = temp_deck.count(card[0])
         else:
-            curr_in_deck = self.leftover_deck.count(number_to_key[card])
-        chance = curr_in_deck / len(self.leftover_deck)
+            curr_in_deck = temp_deck.count(number_to_key[card])
+        chance = curr_in_deck / len(temp_deck)
         return chance
 
     def row_card_chance(self, card, rows_to_fill):
         chances = []
-        preserved_leftover = self.leftover_deck.copy()
+        temp_deck = self.leftover_deck.copy()
         for i in range(rows_to_fill):
             if isinstance(card, list):
-                if self.leftover_deck.count(card[0]) <= 0:
+                if temp_deck.count(card[0]) <= 0:
                     return -100
             else:
-                if self.leftover_deck.count(number_to_key[card]) <= 0:
+                if temp_deck.count(number_to_key[card]) <= 0:
                     return -100
-            card_chance = self.card_chance(card)
-            self.remove_a_card(card, 'OBSERVER-C')
+            card_chance = self.card_chance(card, temp_deck)
+            self.remove_a_card_tester(temp_deck, card)
             chances.append(card_chance)
-        self.leftover_deck = preserved_leftover
         probability = 1
         for chance in chances:
             probability *= chance

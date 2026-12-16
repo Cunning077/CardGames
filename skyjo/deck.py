@@ -1,6 +1,5 @@
 import random
 
-"""
 deck_dict = {
     0: {'number': -2, 'in_deck': 5},
     1: {'number': 0, 'in_deck': 15},
@@ -18,25 +17,7 @@ deck_dict = {
     13: {'number': 11, 'in_deck': 10},
     14: {'number': 12, 'in_deck': 10}
 }
-"""
 
-deck_dict = {
-    0: {'number': -2, 'in_deck': 1},
-    1: {'number': 0, 'in_deck': 4},
-    2: {'number': -1, 'in_deck': 4},
-    3: {'number': 1, 'in_deck': 4},
-    4: {'number': 2, 'in_deck': 4},
-    5: {'number': 3, 'in_deck': 4},
-    6: {'number': 4, 'in_deck': 4},
-    7: {'number': 5, 'in_deck': 4},
-    8: {'number': 6, 'in_deck': 4},
-    9: {'number': 7, 'in_deck': 4},
-    10: {'number': 8, 'in_deck': 4},
-    11: {'number': 9, 'in_deck': 4},
-    12: {'number': 10, 'in_deck': 4},
-    13: {'number': 11, 'in_deck': 4},
-    14: {'number': 12, 'in_deck': 4}
-}
 
 class Deck:
     def __init__(self):
